@@ -5,6 +5,8 @@
   body {
     font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
       "Noto Sans KR", sans-serif;
+    background-color: #f7f5f0;
+    color: #1c2434;
   }
 }
 
@@ -12,10 +14,11 @@
 .katex-display {
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 0.5rem 0.25rem;
-  margin: 0.75rem 0;
+  padding: 0.45rem 0.25rem;
+  margin: 0.5rem 0;
 }
 
 .katex {
-  font-size: 1.04em;
+  font-size: 1.03em;
+  color: #192338;
 }

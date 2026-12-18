@@ -14,9 +14,9 @@ import {
 import { MarkdownPreview } from './MathText';
 
 const STATUS_STYLES = {
-  아이디어: 'bg-sky-50 text-sky-700 border-sky-200',
-  '초고 작성중': 'bg-amber-50 text-amber-800 border-amber-200',
-  '검토 완료': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  아이디어: 'bg-[#EDF2F8] text-[#2B4C7E] border-[#D2DEEE]',
+  '초고 작성중': 'bg-[#FAF2E4] text-[#8A5A19] border-[#EAD8B8]',
+  '검토 완료': 'bg-[#EAF4F0] text-[#25604B] border-[#C9E2D7]',
 };
 
 const STATUS_OPTIONS = ['아이디어', '초고 작성중', '검토 완료'];
@@ -39,7 +39,6 @@ export default function IdeasView({
   const [saving, setSaving] = useState(false);
   const [seeding, setSeeding] = useState(false);
 
-  // 편집 폼 상태
   const [draftTitle, setDraftTitle] = useState('');
   const [draftStatus, setDraftStatus] = useState('아이디어');
   const [draftTagsText, setDraftTagsText] = useState('');
@@ -168,9 +167,9 @@ export default function IdeasView({
     <section className="space-y-4">
       {/* DB 비어있을 때 샘플 미리보기 안내 */}
       {isSampleMode && !loading && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-indigo-50/70 px-4 py-3 text-xs text-indigo-950">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D2DEEE] bg-[#EEF3F9] px-4 py-3 text-xs text-[#23416E]">
           <div className="flex items-center gap-2">
-            <Database className="h-4 w-4 text-indigo-600 shrink-0" />
+            <Database className="h-4 w-4 shrink-0 text-[#2B4C7E]" />
             <span>
               현재 Firestore <code>ideas</code> 컬렉션이 비어 있어{' '}
               <strong>기본 샘플 초고 3건</strong>을 미리보기로 표시 중입니다.
@@ -181,7 +180,7 @@ export default function IdeasView({
               type="button"
               onClick={handleSeed}
               disabled={seeding}
-              className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50 cursor-pointer"
+              className="rounded-lg bg-[#2B4C7E] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1F3A63] disabled:opacity-50 cursor-pointer"
             >
               {seeding ? '올리는 중...' : '샘플 3건 Firestore에 저장하기'}
             </button>
@@ -190,12 +189,12 @@ export default function IdeasView({
       )}
 
       {/* 상단 안내 바 */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E6E1D6] bg-[#FDFCF9] px-5 py-4 shadow-[0_2px_10px_rgba(28,36,52,0.04)]">
         <div>
-          <h2 className="text-base font-bold text-slate-900">
+          <h2 className="text-base font-bold text-[#1C2434]">
             콘텐츠 아이디어 &amp; 마크다운 초고 스튜디오
           </h2>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-[#646D7E]">
             {isAdmin
               ? '관리자 권한으로 로그인되어 초고 작성·수정·삭제 내용이 Firestore에 실시간 저장됩니다.'
               : '방문자는 공개된 아이디어 초고를 열람할 수 있습니다. (작성·수정은 관리자 로그인 시 활성화)'}
@@ -204,7 +203,7 @@ export default function IdeasView({
 
         <div className="flex flex-wrap items-center gap-2">
           {saveNotice && (
-            <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">
+            <span className="inline-flex items-center gap-1 rounded-lg border border-[#C9E2D7] bg-[#EAF4F0] px-3 py-1.5 text-xs font-semibold text-[#25604B]">
               <CheckCircle2 className="h-3.5 w-3.5" />
               {saveNotice}
             </span>
@@ -213,13 +212,13 @@ export default function IdeasView({
             <button
               type="button"
               onClick={startNewDraft}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#2B4C7E] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1F3A63] cursor-pointer"
             >
               <FilePlus2 className="h-4 w-4" />
               <span>새 초고 작성</span>
             </button>
           ) : (
-            <span className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-500">
+            <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2DDD2] bg-[#F5F2EA] px-3 py-2 text-xs font-medium text-[#646D7E]">
               <Lock className="h-3.5 w-3.5" />
               <span>열람 전용 모드</span>
             </span>
@@ -230,16 +229,16 @@ export default function IdeasView({
       {/* 본문 2단 레이아웃 */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* 왼쪽 목록 사이드바 */}
-        <aside className="lg:col-span-4 space-y-3">
-          <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+        <aside className="space-y-3 lg:col-span-4">
+          <div className="space-y-3 rounded-2xl border border-[#E6E1D6] bg-[#FDFCF9] p-4 shadow-[0_2px_10px_rgba(28,36,52,0.04)]">
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A92A1]" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="초고 제목/내용 검색..."
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs text-slate-800 placeholder-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-[#DDD7CA] bg-[#F8F6F1] py-2 pl-9 pr-3 text-xs text-[#1C2434] placeholder-[#8A92A1] focus:border-[#2B4C7E] focus:bg-white focus:outline-none"
               />
             </div>
 
@@ -251,8 +250,8 @@ export default function IdeasView({
                   onClick={() => setStatusFilter(st)}
                   className={`rounded-lg px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
                     statusFilter === st
-                      ? 'bg-slate-900 text-white'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      ? 'bg-[#2B4C7E] text-white'
+                      : 'bg-[#F1EEE7] text-[#525B6B] hover:bg-[#E7E2D8]'
                   }`}
                 >
                   {st}
@@ -260,13 +259,13 @@ export default function IdeasView({
               ))}
             </div>
 
-            <div className="max-h-[540px] divide-y divide-slate-100 overflow-y-auto">
+            <div className="max-h-[540px] divide-y divide-[#EAE5DA] overflow-y-auto">
               {loading ? (
-                <p className="py-8 text-center text-xs text-indigo-600">
+                <p className="py-8 text-center text-xs text-[#2B4C7E]">
                   초고 목록 불러오는 중...
                 </p>
               ) : filteredIdeas.length === 0 ? (
-                <p className="py-8 text-center text-xs text-slate-400">
+                <p className="py-8 text-center text-xs text-[#8A92A1]">
                   해당하는 초고가 없습니다.
                 </p>
               ) : (
@@ -281,28 +280,28 @@ export default function IdeasView({
                         setIsEditing(false);
                       }}
                       className={`w-full rounded-xl px-2.5 py-3 text-left transition cursor-pointer ${
-                        active ? 'bg-indigo-50/80' : 'hover:bg-slate-50'
+                        active ? 'bg-[#EEF3F9]' : 'hover:bg-[#F5F2EA]'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span
                           className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
                             STATUS_STYLES[item.status] ||
-                            'bg-slate-100 text-slate-700 border-slate-200'
+                            'border-[#E2DDD2] bg-[#F2EFE9] text-[#4A5364]'
                           }`}
                         >
                           {item.status}
                         </span>
-                        <span className="text-[11px] text-slate-400">
+                        <span className="text-[11px] text-[#8A92A1]">
                           {item.updatedAt}
                         </span>
                       </div>
-                      <h3 className="mt-1.5 line-clamp-2 text-sm font-semibold text-slate-900">
+                      <h3 className="mt-1.5 line-clamp-2 text-sm font-semibold text-[#1C2434]">
                         {item.title}
                       </h3>
                       <div className="mt-1.5 flex flex-wrap gap-1">
                         {(item.tags || []).slice(0, 3).map((tag) => (
-                          <span key={tag} className="text-[11px] text-slate-500">
+                          <span key={tag} className="text-[11px] text-[#646D7E]">
                             #{tag}
                           </span>
                         ))}
@@ -320,20 +319,20 @@ export default function IdeasView({
           {isAdmin && isEditing ? (
             <form
               onSubmit={handleSave}
-              className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+              className="space-y-4 rounded-2xl border border-[#E6E1D6] bg-[#FDFCF9] p-5 shadow-[0_2px_10px_rgba(28,36,52,0.04)]"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                <h3 className="text-sm font-bold text-slate-900">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EAE5DA] pb-3">
+                <h3 className="text-sm font-bold text-[#1C2434]">
                   {editingTargetId ? '초고 수정하기' : '새 콘텐츠 초고 작성'}
                 </h3>
-                <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs">
+                <div className="inline-flex rounded-lg border border-[#DDD7CA] bg-[#F5F2EA] p-0.5 text-xs">
                   <button
                     type="button"
                     onClick={() => setViewMode('write')}
                     className={`rounded-md px-2.5 py-1 font-medium cursor-pointer ${
                       viewMode === 'write'
-                        ? 'bg-white text-indigo-700 shadow-2xs'
-                        : 'text-slate-600'
+                        ? 'bg-white text-[#2B4C7E] shadow-2xs'
+                        : 'text-[#5B6475]'
                     }`}
                   >
                     작성만
@@ -343,8 +342,8 @@ export default function IdeasView({
                     onClick={() => setViewMode('split')}
                     className={`hidden rounded-md px-2.5 py-1 font-medium cursor-pointer sm:inline-block ${
                       viewMode === 'split'
-                        ? 'bg-white text-indigo-700 shadow-2xs'
-                        : 'text-slate-600'
+                        ? 'bg-white text-[#2B4C7E] shadow-2xs'
+                        : 'text-[#5B6475]'
                     }`}
                   >
                     나란히 보기
@@ -354,8 +353,8 @@ export default function IdeasView({
                     onClick={() => setViewMode('preview')}
                     className={`rounded-md px-2.5 py-1 font-medium cursor-pointer ${
                       viewMode === 'preview'
-                        ? 'bg-white text-indigo-700 shadow-2xs'
-                        : 'text-slate-600'
+                        ? 'bg-white text-[#2B4C7E] shadow-2xs'
+                        : 'text-[#5B6475]'
                     }`}
                   >
                     미리보기
@@ -365,7 +364,7 @@ export default function IdeasView({
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="sm:col-span-2">
-                  <label className="mb-1 block text-xs font-semibold text-slate-600">
+                  <label className="mb-1 block text-xs font-semibold text-[#4A5364]">
                     제목
                   </label>
                   <input
@@ -373,17 +372,17 @@ export default function IdeasView({
                     value={draftTitle}
                     onChange={(e) => setDraftTitle(e.target.value)}
                     placeholder="예: [영상 초고] 르장드르 다항식이 물리학에 쓰이는 이유"
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                    className="w-full rounded-xl border border-[#DDD7CA] bg-white px-3 py-2 text-sm focus:border-[#2B4C7E] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-600">
+                  <label className="mb-1 block text-xs font-semibold text-[#4A5364]">
                     진행 상태
                   </label>
                   <select
                     value={draftStatus}
                     onChange={(e) => setDraftStatus(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                    className="w-full rounded-xl border border-[#DDD7CA] bg-white px-3 py-2 text-sm focus:border-[#2B4C7E] focus:outline-none"
                   >
                     {STATUS_OPTIONS.map((opt) => (
                       <option key={opt} value={opt}>
@@ -395,7 +394,7 @@ export default function IdeasView({
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-600">
+                <label className="mb-1 block text-xs font-semibold text-[#4A5364]">
                   태그 (쉼표로 구분)
                 </label>
                 <input
@@ -403,14 +402,14 @@ export default function IdeasView({
                   value={draftTagsText}
                   onChange={(e) => setDraftTagsText(e.target.value)}
                   placeholder="예: 특수다항식, 카드뉴스, 수학교육"
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#DDD7CA] bg-white px-3 py-2 text-sm focus:border-[#2B4C7E] focus:outline-none"
                 />
               </div>
 
               {/* 빠른 서식/수식 입력 버튼 */}
-              <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200/80 bg-slate-50 px-3 py-2">
-                <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500">
-                  <Sparkles className="h-3 w-3 text-indigo-600" />
+              <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-[#E5DFD2] bg-[#F5F2EA] px-3 py-2">
+                <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[#5B6475]">
+                  <Sparkles className="h-3 w-3 text-[#2B4C7E]" />
                   빠른 삽입:
                 </span>
                 {[
@@ -427,7 +426,7 @@ export default function IdeasView({
                     key={btn.label}
                     type="button"
                     onClick={() => insertSnippet(btn.code)}
-                    className="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 hover:border-indigo-300 hover:text-indigo-700 cursor-pointer"
+                    className="rounded-md border border-[#DDD7CA] bg-white px-2 py-1 text-xs font-medium text-[#4A5364] hover:border-[#B9C9E0] hover:text-[#2B4C7E] cursor-pointer"
                   >
                     {btn.label}
                   </button>
@@ -444,7 +443,7 @@ export default function IdeasView({
               >
                 {viewMode !== 'preview' && (
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-slate-500">
+                    <label className="mb-1 block text-xs font-semibold text-[#5B6475]">
                       본문 작성 (마크다운 + LaTeX 수식)
                     </label>
                     <textarea
@@ -453,36 +452,36 @@ export default function IdeasView({
                       value={draftContent}
                       onChange={(e) => setDraftContent(e.target.value)}
                       placeholder="여기에 초고를 작성하세요. 수식은 $...$ 또는 $$...$$ 로 감싸면 됩니다."
-                      className="w-full rounded-xl border border-slate-200 p-3 font-mono text-xs leading-6 text-slate-800 focus:border-indigo-500 focus:outline-none"
+                      className="w-full rounded-xl border border-[#DDD7CA] bg-white p-3 font-mono text-xs leading-6 text-[#1C2434] focus:border-[#2B4C7E] focus:outline-none"
                     />
                   </div>
                 )}
 
                 {viewMode !== 'write' && (
                   <div>
-                    <div className="mb-1 flex items-center gap-1 text-xs font-semibold text-slate-500">
-                      <Eye className="h-3.5 w-3.5 text-indigo-600" />
+                    <div className="mb-1 flex items-center gap-1 text-xs font-semibold text-[#5B6475]">
+                      <Eye className="h-3.5 w-3.5 text-[#2B4C7E]" />
                       <span>실시간 미리보기</span>
                     </div>
-                    <div className="h-[318px] overflow-y-auto rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                    <div className="h-[318px] overflow-y-auto rounded-xl border border-[#E5DFD2] bg-[#FAF8F3] p-4">
                       <MarkdownPreview content={draftContent} />
                     </div>
                   </div>
                 )}
               </div>
 
-              <div className="flex justify-end gap-2 border-t border-slate-100 pt-3">
+              <div className="flex justify-end gap-2 border-t border-[#EAE5DA] pt-3">
                 <button
                   type="button"
                   onClick={() => setIsEditing(false)}
-                  className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  className="rounded-xl border border-[#DDD7CA] bg-white px-4 py-2 text-xs font-semibold text-[#4A5364] hover:bg-[#F3EFE6] cursor-pointer"
                 >
                   취소
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#2B4C7E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1F3A63] disabled:opacity-50 cursor-pointer"
                 >
                   <Save className="h-3.5 w-3.5" />
                   <span>{saving ? '저장중...' : 'Firestore에 저장'}</span>
@@ -490,30 +489,30 @@ export default function IdeasView({
               </div>
             </form>
           ) : selectedIdea ? (
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+            <div className="rounded-2xl border border-[#E6E1D6] bg-[#FDFCF9] p-6 shadow-[0_2px_10px_rgba(28,36,52,0.04)]">
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#EAE5DA] pb-4">
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <span
                       className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
                         STATUS_STYLES[selectedIdea.status] ||
-                        'bg-slate-100 text-slate-700 border-slate-200'
+                        'border-[#E2DDD2] bg-[#F2EFE9] text-[#4A5364]'
                       }`}
                     >
                       {selectedIdea.status}
                     </span>
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-[#8A92A1]">
                       최근 수정: {selectedIdea.updatedAt}
                     </span>
                   </div>
-                  <h3 className="text-xl font-bold text-slate-900">
+                  <h3 className="text-xl font-bold text-[#1C2434]">
                     {selectedIdea.title}
                   </h3>
                   <div className="flex flex-wrap gap-1.5">
                     {(selectedIdea.tags || []).map((tag) => (
                       <span
                         key={tag}
-                        className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600"
+                        className="rounded-full bg-[#F1EEE7] px-2.5 py-0.5 text-xs font-medium text-[#525B6B]"
                       >
                         #{tag}
                       </span>
@@ -526,7 +525,7 @@ export default function IdeasView({
                     <button
                       type="button"
                       onClick={startEditSelected}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#D2DEEE] bg-[#EEF3F9] px-3 py-2 text-xs font-semibold text-[#23416E] hover:bg-[#E2EAF4] cursor-pointer"
                     >
                       <Edit3 className="h-3.5 w-3.5" />
                       <span>수정</span>
@@ -534,7 +533,7 @@ export default function IdeasView({
                     <button
                       type="button"
                       onClick={() => handleDelete(selectedIdea.id)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#EBCACA] bg-[#FBF1F1] px-3 py-2 text-xs font-semibold text-[#9B3B3B] hover:bg-[#F6E4E4] cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       <span>삭제</span>
@@ -548,15 +547,15 @@ export default function IdeasView({
               </div>
             </div>
           ) : (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
-              <p className="text-sm font-semibold text-slate-700">
+            <div className="rounded-2xl border border-dashed border-[#D7D1C4] bg-[#FDFCF9] p-12 text-center">
+              <p className="text-sm font-semibold text-[#3B4454]">
                 아직 저장된 초고가 없습니다.
               </p>
               {isAdmin && (
                 <button
                   type="button"
                   onClick={startNewDraft}
-                  className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 cursor-pointer"
+                  className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#2B4C7E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1F3A63] cursor-pointer"
                 >
                   <FilePlus2 className="h-4 w-4" />
                   <span>새 초고 작성하기</span>

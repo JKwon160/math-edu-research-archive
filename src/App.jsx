@@ -28,7 +28,7 @@ import {
 function formatAuthError(err) {
   const code = err?.code || '';
   if (code === 'auth/unauthorized-domain') {
-    return '현재 접속 주소가 Firebase 승인은 도메인(Authorized domains)에 등록되지 않았습니다. Firebase 콘솔 → Authentication → Settings → Authorized domains에 도메인을 추가해 주세요.';
+    return '현재 접속 주소가 Firebase 승인된 도메인(Authorized domains)에 등록되지 않았습니다. Firebase 콘솔 → Authentication → Settings → Authorized domains에 도메인을 추가해 주세요.';
   }
   if (code === 'auth/popup-closed-by-user') {
     return 'Google 로그인 창이 닫혔습니다. 다시 시도해 주세요.';
@@ -45,7 +45,6 @@ export default function App() {
   const [authLoading, setAuthLoading] = useState(true);
   const [errorBanner, setErrorBanner] = useState('');
 
-  // Firestore 데이터 상태
   const [dbArchives, setDbArchives] = useState([]);
   const [archivesLoading, setArchivesLoading] = useState(true);
   const [dbIdeas, setDbIdeas] = useState([]);
@@ -53,7 +52,6 @@ export default function App() {
 
   const isAdmin = Boolean(user && isAdminEmail(user.email));
 
-  // 로그인 상태 감시
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
@@ -62,7 +60,6 @@ export default function App() {
     return () => unsub();
   }, []);
 
-  // Firestore archives 실시간 구독
   useEffect(() => {
     const q = query(collection(db, 'archives'), orderBy('date', 'desc'));
     const unsub = onSnapshot(
@@ -82,7 +79,6 @@ export default function App() {
     return () => unsub();
   }, []);
 
-  // Firestore ideas 실시간 구독
   useEffect(() => {
     const q = query(collection(db, 'ideas'), orderBy('updatedAt', 'desc'));
     const unsub = onSnapshot(
@@ -126,7 +122,6 @@ export default function App() {
     }
   };
 
-  // 연구 아카이브 저장(추가/수정) - 관리자 전용
   const handleSaveArchive = async (payload) => {
     if (!isAdmin) return;
     try {
@@ -176,7 +171,6 @@ export default function App() {
     }
   };
 
-  // 아이디어·초고 저장(추가/수정) - 관리자 전용
   const handleSaveIdea = async ({ id, title, status, tags, content }) => {
     if (!isAdmin) return null;
     const today = new Date().toISOString().slice(0, 10);
@@ -234,7 +228,7 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
+    <div className="flex min-h-screen flex-col bg-[#F7F5F0] text-[#1C2434]">
       <Header
         activeTab={activeTab}
         onTabChange={setActiveTab}
@@ -248,26 +242,24 @@ export default function App() {
       />
 
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-4 px-4 py-6 sm:px-6 sm:py-8">
-        {/* 일반 구글 계정으로 로그인했을 때 안내 */}
         {user && !isAdmin && (
-          <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+          <div className="rounded-2xl border border-[#EAD8B8] bg-[#FAF2E4] px-4 py-3 text-xs text-[#7B5016]">
             현재 <strong>{user.email}</strong> 계정으로 로그인되어 있으며, 관리자 목록(
             <code>{ADMIN_EMAILS.join(', ')}</code>)에 포함되지 않아{' '}
             <strong>열람 전용 모드</strong>로 동작합니다.
           </div>
         )}
 
-        {/* 오류 배너 */}
         {errorBanner && (
-          <div className="flex items-start justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
+          <div className="flex items-start justify-between gap-3 rounded-2xl border border-[#EBCACA] bg-[#FBF1F1] px-4 py-3 text-xs text-[#8C3333]">
             <div className="flex items-start gap-2">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#B34242]" />
               <span className="leading-5">{errorBanner}</span>
             </div>
             <button
               type="button"
               onClick={() => setErrorBanner('')}
-              className="rounded p-0.5 text-rose-500 hover:bg-rose-100 cursor-pointer"
+              className="rounded p-0.5 text-[#B34242] hover:bg-[#F6E4E4] cursor-pointer"
               aria-label="오류 닫기"
             >
               <X className="h-4 w-4" />
@@ -298,7 +290,7 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-slate-200 bg-white py-5 text-center text-xs text-slate-500">
+      <footer className="border-t border-[#E6E1D6] bg-[#FDFCF9] py-5 text-center text-xs text-[#646D7E]">
         <div className="mx-auto max-w-6xl px-4">
           수학교육과 연구 아카이브 &amp; 콘텐츠 스튜디오 · Firebase Spark 무료 연동 (Vite + React + Tailwind CSS)
         </div>
