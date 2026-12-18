@@ -1,10 +1,11 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
+  Database,
   Edit3,
   Eye,
   FilePlus2,
-  RotateCcw,
+  Lock,
   Save,
   Search,
   Sparkles,
@@ -22,16 +23,21 @@ const STATUS_OPTIONS = ['아이디어', '초고 작성중', '검토 완료'];
 
 export default function IdeasView({
   ideas,
+  isAdmin,
+  isSampleMode,
+  loading,
   onSaveIdea,
   onDeleteIdea,
-  onResetSamples,
+  onSeedSamples,
 }) {
   const [selectedId, setSelectedId] = useState(ideas[0]?.id || null);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('전체');
   const [isEditing, setIsEditing] = useState(false);
-  const [viewMode, setViewMode] = useState('split'); // 'write' | 'preview' | 'split'
+  const [viewMode, setViewMode] = useState('split');
   const [saveNotice, setSaveNotice] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [seeding, setSeeding] = useState(false);
 
   // 편집 폼 상태
   const [draftTitle, setDraftTitle] = useState('');
@@ -56,7 +62,7 @@ export default function IdeasView({
         !q ||
         item.title.toLowerCase().includes(q) ||
         item.content.toLowerCase().includes(q) ||
-        item.tags.some((t) => t.toLowerCase().includes(q));
+        (item.tags || []).some((t) => t.toLowerCase().includes(q));
       return matchStatus && matchQuery;
     });
   }, [ideas, searchQuery, statusFilter]);
@@ -67,6 +73,7 @@ export default function IdeasView({
   };
 
   const startNewDraft = () => {
+    if (!isAdmin) return;
     setEditingTargetId(null);
     setDraftTitle('');
     setDraftStatus('아이디어');
@@ -79,18 +86,19 @@ export default function IdeasView({
   };
 
   const startEditSelected = () => {
-    if (!selectedIdea) return;
+    if (!isAdmin || !selectedIdea || isSampleMode) return;
     setEditingTargetId(selectedIdea.id);
     setDraftTitle(selectedIdea.title);
     setDraftStatus(selectedIdea.status);
-    setDraftTagsText(selectedIdea.tags.join(', '));
+    setDraftTagsText((selectedIdea.tags || []).join(', '));
     setDraftContent(selectedIdea.content);
     setIsEditing(true);
     setViewMode('split');
   };
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
+    if (!isAdmin) return;
     if (!draftTitle.trim()) {
       alert('제목을 입력해 주세요.');
       return;
@@ -101,26 +109,41 @@ export default function IdeasView({
       .map((t) => t.trim().replace(/^#/, ''))
       .filter(Boolean);
 
-    const savedId = onSaveIdea({
-      id: editingTargetId,
-      title: draftTitle.trim(),
-      status: draftStatus,
-      tags: parsedTags.length > 0 ? parsedTags : ['메모'],
-      content: draftContent,
-    });
-
-    setSelectedId(savedId);
-    setIsEditing(false);
-    showToast('브라우저에 안전하게 저장되었습니다.');
+    setSaving(true);
+    try {
+      const savedId = await onSaveIdea({
+        id: editingTargetId,
+        title: draftTitle.trim(),
+        status: draftStatus,
+        tags: parsedTags.length > 0 ? parsedTags : ['메모'],
+        content: draftContent,
+      });
+      if (savedId) setSelectedId(savedId);
+      setIsEditing(false);
+      showToast('Firestore에 안전하게 저장되었습니다.');
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const handleDelete = (id) => {
-    if (!window.confirm('이 아이디어 초고를 삭제할까요?')) return;
-    onDeleteIdea(id);
+  const handleDelete = async (id) => {
+    if (!isAdmin || isSampleMode) return;
+    if (!window.confirm('이 아이디어 초고를 Firestore에서 삭제할까요?')) return;
+    await onDeleteIdea(id);
     if (editingTargetId === id) {
       setIsEditing(false);
     }
     showToast('초고가 삭제되었습니다.');
+  };
+
+  const handleSeed = async () => {
+    setSeeding(true);
+    try {
+      await onSeedSamples();
+      showToast('샘플 초고 3건을 Firestore에 저장했습니다.');
+    } finally {
+      setSeeding(false);
+    }
   };
 
   const insertSnippet = (snippet) => {
@@ -143,6 +166,29 @@ export default function IdeasView({
 
   return (
     <section className="space-y-4">
+      {/* DB 비어있을 때 샘플 미리보기 안내 */}
+      {isSampleMode && !loading && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-indigo-50/70 px-4 py-3 text-xs text-indigo-950">
+          <div className="flex items-center gap-2">
+            <Database className="h-4 w-4 text-indigo-600 shrink-0" />
+            <span>
+              현재 Firestore <code>ideas</code> 컬렉션이 비어 있어{' '}
+              <strong>기본 샘플 초고 3건</strong>을 미리보기로 표시 중입니다.
+            </span>
+          </div>
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={handleSeed}
+              disabled={seeding}
+              className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50 cursor-pointer"
+            >
+              {seeding ? '올리는 중...' : '샘플 3건 Firestore에 저장하기'}
+            </button>
+          )}
+        </div>
+      )}
+
       {/* 상단 안내 바 */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-xs">
         <div>
@@ -150,7 +196,9 @@ export default function IdeasView({
             콘텐츠 아이디어 &amp; 마크다운 초고 스튜디오
           </h2>
           <p className="text-xs text-slate-500">
-            수업 영상, 카드뉴스, 세미나 발제 초고를 작성하면 현재 브라우저에 자동 보관됩니다.
+            {isAdmin
+              ? '관리자 권한으로 로그인되어 초고 작성·수정·삭제 내용이 Firestore에 실시간 저장됩니다.'
+              : '방문자는 공개된 아이디어 초고를 열람할 수 있습니다. (작성·수정은 관리자 로그인 시 활성화)'}
           </p>
         </div>
 
@@ -161,32 +209,21 @@ export default function IdeasView({
               {saveNotice}
             </span>
           )}
-          <button
-            type="button"
-            onClick={() => {
-              if (
-                window.confirm(
-                  '샘플 초고 데이터로 되돌릴까요? 직접 작성한 메모가 사라질 수 있습니다.'
-                )
-              ) {
-                onResetSamples();
-                setIsEditing(false);
-                showToast('샘플 데이터가 복원되었습니다.');
-              }
-            }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            <span>샘플 초기화</span>
-          </button>
-          <button
-            type="button"
-            onClick={startNewDraft}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700 cursor-pointer"
-          >
-            <FilePlus2 className="h-4 w-4" />
-            <span>새 초고 작성</span>
-          </button>
+          {isAdmin ? (
+            <button
+              type="button"
+              onClick={startNewDraft}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700 cursor-pointer"
+            >
+              <FilePlus2 className="h-4 w-4" />
+              <span>새 초고 작성</span>
+            </button>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-500">
+              <Lock className="h-3.5 w-3.5" />
+              <span>열람 전용 모드</span>
+            </span>
+          )}
         </div>
       </div>
 
@@ -194,7 +231,7 @@ export default function IdeasView({
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* 왼쪽 목록 사이드바 */}
         <aside className="lg:col-span-4 space-y-3">
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-3">
+          <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
@@ -223,8 +260,12 @@ export default function IdeasView({
               ))}
             </div>
 
-            <div className="divide-y divide-slate-100 max-h-[540px] overflow-y-auto">
-              {filteredIdeas.length === 0 ? (
+            <div className="max-h-[540px] divide-y divide-slate-100 overflow-y-auto">
+              {loading ? (
+                <p className="py-8 text-center text-xs text-indigo-600">
+                  초고 목록 불러오는 중...
+                </p>
+              ) : filteredIdeas.length === 0 ? (
                 <p className="py-8 text-center text-xs text-slate-400">
                   해당하는 초고가 없습니다.
                 </p>
@@ -239,7 +280,7 @@ export default function IdeasView({
                         setSelectedId(item.id);
                         setIsEditing(false);
                       }}
-                      className={`w-full text-left py-3 px-2.5 rounded-xl transition cursor-pointer ${
+                      className={`w-full rounded-xl px-2.5 py-3 text-left transition cursor-pointer ${
                         active ? 'bg-indigo-50/80' : 'hover:bg-slate-50'
                       }`}
                     >
@@ -260,11 +301,8 @@ export default function IdeasView({
                         {item.title}
                       </h3>
                       <div className="mt-1.5 flex flex-wrap gap-1">
-                        {item.tags.slice(0, 3).map((tag) => (
-                          <span
-                            key={tag}
-                            className="text-[11px] text-slate-500"
-                          >
+                        {(item.tags || []).slice(0, 3).map((tag) => (
+                          <span key={tag} className="text-[11px] text-slate-500">
                             #{tag}
                           </span>
                         ))}
@@ -279,10 +317,10 @@ export default function IdeasView({
 
         {/* 오른쪽 상세/작성/미리보기 패널 */}
         <div className="lg:col-span-8">
-          {isEditing ? (
+          {isAdmin && isEditing ? (
             <form
               onSubmit={handleSave}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4"
+              className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                 <h3 className="text-sm font-bold text-slate-900">
@@ -303,7 +341,7 @@ export default function IdeasView({
                   <button
                     type="button"
                     onClick={() => setViewMode('split')}
-                    className={`hidden sm:inline-block rounded-md px-2.5 py-1 font-medium cursor-pointer ${
+                    className={`hidden rounded-md px-2.5 py-1 font-medium cursor-pointer sm:inline-block ${
                       viewMode === 'split'
                         ? 'bg-white text-indigo-700 shadow-2xs'
                         : 'text-slate-600'
@@ -370,8 +408,8 @@ export default function IdeasView({
               </div>
 
               {/* 빠른 서식/수식 입력 버튼 */}
-              <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-slate-50 px-3 py-2 border border-slate-200/80">
-                <span className="text-[11px] font-semibold text-slate-500 mr-1 inline-flex items-center gap-1">
+              <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200/80 bg-slate-50 px-3 py-2">
+                <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500">
                   <Sparkles className="h-3 w-3 text-indigo-600" />
                   빠른 삽입:
                 </span>
@@ -443,10 +481,11 @@ export default function IdeasView({
                 </button>
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 cursor-pointer"
+                  disabled={saving}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50 cursor-pointer"
                 >
                   <Save className="h-3.5 w-3.5" />
-                  <span>저장하기</span>
+                  <span>{saving ? '저장중...' : 'Firestore에 저장'}</span>
                 </button>
               </div>
             </form>
@@ -471,7 +510,7 @@ export default function IdeasView({
                     {selectedIdea.title}
                   </h3>
                   <div className="flex flex-wrap gap-1.5">
-                    {selectedIdea.tags.map((tag) => (
+                    {(selectedIdea.tags || []).map((tag) => (
                       <span
                         key={tag}
                         className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600"
@@ -482,24 +521,26 @@ export default function IdeasView({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={startEditSelected}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 cursor-pointer"
-                  >
-                    <Edit3 className="h-3.5 w-3.5" />
-                    <span>수정</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(selectedIdea.id)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 cursor-pointer"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    <span>삭제</span>
-                  </button>
-                </div>
+                {isAdmin && !isSampleMode && (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={startEditSelected}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 cursor-pointer"
+                    >
+                      <Edit3 className="h-3.5 w-3.5" />
+                      <span>수정</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(selectedIdea.id)}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 cursor-pointer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      <span>삭제</span>
+                    </button>
+                  </div>
+                )}
               </div>
 
               <div className="mt-5">
@@ -511,17 +552,16 @@ export default function IdeasView({
               <p className="text-sm font-semibold text-slate-700">
                 아직 저장된 초고가 없습니다.
               </p>
-              <p className="mt-1 text-xs text-slate-500">
-                오른쪽 위 &lsquo;새 초고 작성&rsquo; 버튼을 눌러 첫 아이디어를 적어 보세요!
-              </p>
-              <button
-                type="button"
-                onClick={startNewDraft}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 cursor-pointer"
-              >
-                <FilePlus2 className="h-4 w-4" />
-                <span>새 초고 작성하기</span>
-              </button>
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={startNewDraft}
+                  className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 cursor-pointer"
+                >
+                  <FilePlus2 className="h-4 w-4" />
+                  <span>새 초고 작성하기</span>
+                </button>
+              )}
             </div>
           )}
         </div>

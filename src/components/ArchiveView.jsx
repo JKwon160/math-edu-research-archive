@@ -4,16 +4,23 @@ import {
   Calendar,
   Check,
   Copy,
+  Database,
+  Edit3,
   ExternalLink,
   FileText,
   Filter,
+  Plus,
+  Save,
   Search,
   Sparkles,
   Tag,
+  Trash2,
   User,
   X,
 } from 'lucide-react';
 import { MathText } from './MathText';
+
+const CATEGORY_OPTIONS = ['연구 노트', '수업 자료', '논문 리뷰'];
 
 const CATEGORY_STYLES = {
   '연구 노트': 'bg-indigo-50 text-indigo-700 border-indigo-200',
@@ -21,14 +28,21 @@ const CATEGORY_STYLES = {
   '논문 리뷰': 'bg-amber-50 text-amber-800 border-amber-200',
 };
 
-function ArchiveDetailModal({ item, onClose }) {
+function ArchiveDetailModal({
+  item,
+  isAdmin,
+  isSampleMode,
+  onClose,
+  onEdit,
+  onDelete,
+}) {
   const [copied, setCopied] = useState(false);
 
   if (!item) return null;
 
   const handleCopyFormula = async () => {
     try {
-      await navigator.clipboard.writeText(item.keyFormula);
+      await navigator.clipboard.writeText(item.keyFormula || '');
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -49,7 +63,8 @@ function ArchiveDetailModal({ item, onClose }) {
           <div className="space-y-2">
             <span
               className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
-                CATEGORY_STYLES[item.category] || 'bg-slate-100 text-slate-700 border-slate-200'
+                CATEGORY_STYLES[item.category] ||
+                'bg-slate-100 text-slate-700 border-slate-200'
               }`}
             >
               {item.category}
@@ -88,31 +103,35 @@ function ArchiveDetailModal({ item, onClose }) {
             </p>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-            <div className="mb-2 flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-600">핵심 수식 (LaTeX)</span>
-              <button
-                type="button"
-                onClick={handleCopyFormula}
-                className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 cursor-pointer"
-              >
-                {copied ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-emerald-600" />
-                    <span className="text-emerald-600">복사됨</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" />
-                    <span>수식 복사</span>
-                  </>
-                )}
-              </button>
+          {item.keyFormula && (
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <div className="mb-2 flex items-center justify-between">
+                <span className="text-xs font-bold text-slate-600">
+                  핵심 수식 (LaTeX)
+                </span>
+                <button
+                  type="button"
+                  onClick={handleCopyFormula}
+                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 cursor-pointer"
+                >
+                  {copied ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-emerald-600" />
+                      <span className="text-emerald-600">복사됨</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" />
+                      <span>수식 복사</span>
+                    </>
+                  )}
+                </button>
+              </div>
+              <div className="rounded-lg border border-slate-200/70 bg-white px-3 py-2 text-slate-900">
+                <MathText text={item.keyFormula} />
+              </div>
             </div>
-            <div className="rounded-lg bg-white px-3 py-2 border border-slate-200/70 text-slate-900">
-              <MathText text={item.keyFormula} />
-            </div>
-          </div>
+          )}
 
           {item.pedagogicalNote && (
             <div className="rounded-xl border border-indigo-100 bg-indigo-50/60 p-4">
@@ -131,7 +150,7 @@ function ArchiveDetailModal({ item, onClose }) {
               키워드 태그
             </h3>
             <div className="flex flex-wrap gap-1.5">
-              {item.tags.map((tag) => (
+              {(item.tags || []).map((tag) => (
                 <span
                   key={tag}
                   className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700"
@@ -146,40 +165,373 @@ function ArchiveDetailModal({ item, onClose }) {
             <h3 className="mb-2.5 text-xs font-bold uppercase tracking-wider text-slate-400">
               외부 파일 · 논문 링크
             </h3>
-            <div className="flex flex-wrap gap-2.5">
-              {item.links.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100"
-                >
-                  <FileText className="h-4 w-4" />
-                  <span>{link.label}</span>
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-              ))}
-            </div>
+            {(item.links || []).length === 0 ? (
+              <p className="text-xs text-slate-400">등록된 외부 링크가 없습니다.</p>
+            ) : (
+              <div className="flex flex-wrap gap-2.5">
+                {item.links.map((link, idx) => (
+                  <a
+                    key={`${link.url}-${idx}`}
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100"
+                  >
+                    <FileText className="h-4 w-4" />
+                    <span>{link.label}</span>
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
+
+          {isAdmin && !isSampleMode && (
+            <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onEdit(item);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 cursor-pointer"
+              >
+                <Edit3 className="h-3.5 w-3.5" />
+                <span>수정하기</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onDelete(item.id);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 cursor-pointer"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span>삭제하기</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>
   );
 }
 
-export default function ArchiveView({ items }) {
+function ArchiveFormModal({ initialItem, onClose, onSave }) {
+  const today = new Date().toISOString().slice(0, 10);
+  const [title, setTitle] = useState(initialItem?.title || '');
+  const [category, setCategory] = useState(initialItem?.category || '연구 노트');
+  const [authors, setAuthors] = useState(initialItem?.authors || '수학교육과 연구팀');
+  const [date, setDate] = useState(initialItem?.date || today);
+  const [summary, setSummary] = useState(initialItem?.summary || '');
+  const [keyFormula, setKeyFormula] = useState(initialItem?.keyFormula || '');
+  const [pedagogicalNote, setPedagogicalNote] = useState(
+    initialItem?.pedagogicalNote || ''
+  );
+  const [tagsText, setTagsText] = useState(
+    (initialItem?.tags || []).join(', ')
+  );
+  const [links, setLinks] = useState(
+    initialItem?.links && initialItem.links.length > 0
+      ? initialItem.links
+      : [{ label: 'Google Drive 자료 (PDF)', url: '', type: 'drive' }]
+  );
+  const [submitting, setSubmitting] = useState(false);
+
+  const addLinkRow = () => {
+    setLinks((prev) => [...prev, { label: '', url: '', type: 'pdf' }]);
+  };
+
+  const updateLinkRow = (idx, field, value) => {
+    setLinks((prev) =>
+      prev.map((row, i) => (i === idx ? { ...row, [field]: value } : row))
+    );
+  };
+
+  const removeLinkRow = (idx) => {
+    setLinks((prev) => prev.filter((_, i) => i !== idx));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!title.trim() || !summary.trim()) {
+      alert('제목과 연구 요약은 꼭 입력해 주세요.');
+      return;
+    }
+
+    const parsedTags = tagsText
+      .split(',')
+      .map((t) => t.trim().replace(/^#/, ''))
+      .filter(Boolean);
+
+    const validLinks = links
+      .filter((l) => l.url.trim())
+      .map((l) => ({
+        label: l.label.trim() || '외부 자료 링크',
+        url: l.url.trim(),
+        type: l.type || 'pdf',
+      }));
+
+    setSubmitting(true);
+    try {
+      await onSave({
+        id: initialItem?.id || null,
+        title: title.trim(),
+        category,
+        authors: authors.trim() || '수학교육과 연구실',
+        date: date || today,
+        summary: summary.trim(),
+        keyFormula: keyFormula.trim(),
+        pedagogicalNote: pedagogicalNote.trim(),
+        tags: parsedTags.length > 0 ? parsedTags : ['연구자료'],
+        links: validLinks,
+      });
+      onClose();
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+      onClick={onClose}
+    >
+      <div
+        className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 className="text-base font-bold text-slate-900">
+            {initialItem ? '연구 자료 수정' : '새 연구 자료 등록 (Firestore)'}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 cursor-pointer"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="mt-4 space-y-4 text-sm">
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-600">
+              자료 제목 *
+            </label>
+            <input
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="예: 르장드르 다항식과 정적분 수업 지도안"
+              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              required
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600">
+                분류
+              </label>
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              >
+                {CATEGORY_OPTIONS.map((opt) => (
+                  <option key={opt} value={opt}>
+                    {opt}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600">
+                작성자 / 연구팀
+              </label>
+              <input
+                type="text"
+                value={authors}
+                onChange={(e) => setAuthors(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600">
+                작성일
+              </label>
+              <input
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-600">
+              연구 요약 * (문장 속 수식은 $...$ 로 감싸세요)
+            </label>
+            <textarea
+              rows={3}
+              value={summary}
+              onChange={(e) => setSummary(e.target.value)}
+              placeholder="예: 리만 합 $\sum f(x_k^*)\Delta x$ 에서 정적분으로의 개념 연결을 다룬 수업 자료입니다."
+              className="w-full rounded-xl border border-slate-200 p-3 text-sm focus:border-indigo-500 focus:outline-none"
+              required
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-600">
+              핵심 수식 (LaTeX, $$...$$ 권장)
+            </label>
+            <input
+              type="text"
+              value={keyFormula}
+              onChange={(e) => setKeyFormula(e.target.value)}
+              placeholder="예: $$\zeta(s) = \sum_{n=1}^{\infty} \frac{1}{n^s}$$"
+              className="w-full rounded-xl border border-slate-200 px-3 py-2 font-mono text-xs focus:border-indigo-500 focus:outline-none"
+            />
+            {keyFormula.trim() && (
+              <div className="mt-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+                <span className="block text-[11px] font-semibold text-slate-400">
+                  수식 미리보기
+                </span>
+                <MathText text={keyFormula} />
+              </div>
+            )}
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-600">
+              수학교육적 시사점 (선택)
+            </label>
+            <textarea
+              rows={2}
+              value={pedagogicalNote}
+              onChange={(e) => setPedagogicalNote(e.target.value)}
+              placeholder="수업 적용 시 유의점이나 학생 오개념 포인트를 적어 주세요."
+              className="w-full rounded-xl border border-slate-200 p-3 text-sm focus:border-indigo-500 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-600">
+              태그 (쉼표로 구분)
+            </label>
+            <input
+              type="text"
+              value={tagsText}
+              onChange={(e) => setTagsText(e.target.value)}
+              placeholder="예: 특수다항식, 정적분, 수업자료"
+              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+            />
+          </div>
+
+          {/* 외부 URL 링크 입력 (파일 직접 업로드 없음) */}
+          <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-slate-700">
+                외부 자료 링크 (Google Drive · arXiv · PDF 주소만 입력)
+              </span>
+              <button
+                type="button"
+                onClick={addLinkRow}
+                className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200 px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 cursor-pointer"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                링크 추가
+              </button>
+            </div>
+            {links.map((link, idx) => (
+              <div key={idx} className="grid grid-cols-1 gap-2 sm:grid-cols-12">
+                <select
+                  value={link.type}
+                  onChange={(e) => updateLinkRow(idx, 'type', e.target.value)}
+                  className="sm:col-span-3 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs"
+                >
+                  <option value="drive">Drive PDF</option>
+                  <option value="arxiv">arXiv</option>
+                  <option value="pdf">자료 링크</option>
+                </select>
+                <input
+                  type="text"
+                  value={link.label}
+                  onChange={(e) => updateLinkRow(idx, 'label', e.target.value)}
+                  placeholder="버튼 이름 (예: 수업 PDF)"
+                  className="sm:col-span-4 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs"
+                />
+                <input
+                  type="url"
+                  value={link.url}
+                  onChange={(e) => updateLinkRow(idx, 'url', e.target.value)}
+                  placeholder="https://..."
+                  className="sm:col-span-4 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs"
+                />
+                <button
+                  type="button"
+                  onClick={() => removeLinkRow(idx)}
+                  className="sm:col-span-1 flex items-center justify-center rounded-lg border border-rose-200 bg-white text-rose-600 hover:bg-rose-50 cursor-pointer py-1.5"
+                  aria-label="링크 삭제"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex justify-end gap-2 border-t border-slate-100 pt-3">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+            >
+              취소
+            </button>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50 cursor-pointer"
+            >
+              <Save className="h-3.5 w-3.5" />
+              <span>{submitting ? '저장중...' : 'Firestore에 저장'}</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+export default function ArchiveView({
+  items,
+  isAdmin,
+  isSampleMode,
+  loading,
+  onSaveArchive,
+  onDeleteArchive,
+  onSeedSamples,
+}) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('전체');
   const [selectedTag, setSelectedTag] = useState('전체');
   const [detailItem, setDetailItem] = useState(null);
+  const [formModalState, setFormModalState] = useState({
+    open: false,
+    item: null,
+  });
+  const [seeding, setSeeding] = useState(false);
 
-  const categories = ['전체', '연구 노트', '수업 자료', '논문 리뷰'];
+  const categories = ['전체', ...CATEGORY_OPTIONS];
 
   const allTags = useMemo(() => {
     const counts = new Map();
     items.forEach((item) => {
-      item.tags.forEach((tag) => {
+      (item.tags || []).forEach((tag) => {
         counts.set(tag, (counts.get(tag) || 0) + 1);
       });
     });
@@ -192,13 +544,13 @@ export default function ArchiveView({ items }) {
       const matchCategory =
         selectedCategory === '전체' || item.category === selectedCategory;
       const matchTag =
-        selectedTag === '전체' || item.tags.includes(selectedTag);
+        selectedTag === '전체' || (item.tags || []).includes(selectedTag);
       const matchQuery =
         !q ||
         item.title.toLowerCase().includes(q) ||
         item.summary.toLowerCase().includes(q) ||
-        item.authors.toLowerCase().includes(q) ||
-        item.tags.some((t) => t.toLowerCase().includes(q));
+        (item.authors || '').toLowerCase().includes(q) ||
+        (item.tags || []).some((t) => t.toLowerCase().includes(q));
       return matchCategory && matchTag && matchQuery;
     });
   }, [items, searchQuery, selectedCategory, selectedTag]);
@@ -214,38 +566,87 @@ export default function ArchiveView({ items }) {
     setSelectedTag('전체');
   };
 
+  const handleSeed = async () => {
+    setSeeding(true);
+    try {
+      await onSeedSamples();
+    } finally {
+      setSeeding(false);
+    }
+  };
+
+  const handleDeleteClick = async (id) => {
+    if (!window.confirm('이 연구 자료를 Firestore에서 삭제할까요?')) return;
+    await onDeleteArchive(id);
+  };
+
   return (
     <section className="space-y-6">
+      {/* DB 비어있을 때 샘플 미리보기 안내 */}
+      {isSampleMode && !loading && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-indigo-50/70 px-4 py-3 text-xs text-indigo-950">
+          <div className="flex items-center gap-2">
+            <Database className="h-4 w-4 text-indigo-600 shrink-0" />
+            <span>
+              현재 Firestore가 비어 있어 <strong>기본 샘플 5건</strong>을 미리보기로 표시 중입니다.
+            </span>
+          </div>
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={handleSeed}
+              disabled={seeding}
+              className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50 cursor-pointer"
+            >
+              {seeding ? '올리는 중...' : '샘플 5건 Firestore에 저장하기'}
+            </button>
+          )}
+        </div>
+      )}
+
       {/* 안내 배너 + 검색/필터 박스 */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+            <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
               <BookMarked className="h-4 w-4 text-indigo-600" />
-              <span>수학교육 연구 자료실 (샘플 데이터)</span>
+              <span>수학교육 연구 자료실</span>
             </h2>
             <p className="mt-0.5 text-xs text-slate-500">
-              특수다항식, 정적분 수업 자료, 제타함수 노트 및 외부 논문·PDF 링크를 한곳에서 탐색하세요.
+              특수다항식, 정적분 수업 자료, 제타함수 노트 및 외부 논문·PDF 링크를 탐색하세요.
             </p>
           </div>
 
-          <div className="relative w-full sm:w-72">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="제목, 키워드, 수식 내용 검색..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-8 text-sm text-slate-800 placeholder-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none"
-            />
-            {searchQuery && (
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative w-full sm:w-64">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="제목, 키워드, 수식 검색..."
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-8 text-sm text-slate-800 placeholder-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                  aria-label="검색어 지우기"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+
+            {isAdmin && (
               <button
                 type="button"
-                onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
-                aria-label="검색어 지우기"
+                onClick={() => setFormModalState({ open: true, item: null })}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700 cursor-pointer"
               >
-                <X className="h-4 w-4" />
+                <Plus className="h-4 w-4" />
+                <span>새 연구 자료 등록</span>
               </button>
             )}
           </div>
@@ -253,7 +654,7 @@ export default function ArchiveView({ items }) {
 
         {/* 자료 유형 필터 */}
         <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
-          <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 mr-1">
+          <span className="mr-1 inline-flex items-center gap-1 text-xs font-semibold text-slate-500">
             <Filter className="h-3.5 w-3.5" />
             분류:
           </span>
@@ -275,7 +676,7 @@ export default function ArchiveView({ items }) {
 
         {/* 태그 필터 */}
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 mr-1">
+          <span className="mr-1 inline-flex items-center gap-1 text-xs font-semibold text-slate-500">
             <Tag className="h-3.5 w-3.5" />
             태그:
           </span>
@@ -317,10 +718,11 @@ export default function ArchiveView({ items }) {
       </div>
 
       {/* 결과 카운트 */}
-      <div className="flex items-center justify-between text-xs text-slate-500 px-1">
+      <div className="flex items-center justify-between px-1 text-xs text-slate-500">
         <span>
           총 <strong className="text-slate-800">{filteredItems.length}</strong>건의 연구 자료
         </span>
+        {loading && <span className="text-indigo-600">Firestore 불러오는 중...</span>}
       </div>
 
       {/* 아카이브 카드 그리드 */}
@@ -370,14 +772,14 @@ export default function ArchiveView({ items }) {
                   <MathText text={item.summary} />
                 </p>
 
-                {/* 핵심 수식 미리보기 박스 */}
-                <div className="mt-3.5 rounded-xl border border-slate-200/80 bg-slate-50 px-3 py-2 text-slate-800">
-                  <MathText text={item.keyFormula} />
-                </div>
+                {item.keyFormula && (
+                  <div className="mt-3.5 rounded-xl border border-slate-200/80 bg-slate-50 px-3 py-2 text-slate-800">
+                    <MathText text={item.keyFormula} />
+                  </div>
+                )}
 
-                {/* 태그 목록 */}
                 <div className="mt-3.5 flex flex-wrap gap-1.5">
-                  {item.tags.map((tag) => (
+                  {(item.tags || []).map((tag) => (
                     <button
                       key={tag}
                       type="button"
@@ -390,37 +792,80 @@ export default function ArchiveView({ items }) {
                 </div>
               </div>
 
-              {/* 하단 외부 링크 & 상세 보기 */}
+              {/* 하단 외부 링크 & 관리자/상세 버튼 */}
               <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3.5">
                 <div className="flex flex-wrap gap-1.5">
-                  {item.links.map((link) => (
+                  {(item.links || []).map((link, idx) => (
                     <a
-                      key={link.label}
+                      key={`${link.url}-${idx}`}
                       href={link.url}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:border-indigo-300 hover:text-indigo-700"
                     >
-                      <span>{link.type === 'arxiv' ? 'arXiv' : link.type === 'drive' ? 'Drive PDF' : '자료 링크'}</span>
+                      <span>
+                        {link.type === 'arxiv'
+                          ? 'arXiv'
+                          : link.type === 'drive'
+                          ? 'Drive PDF'
+                          : '자료 링크'}
+                      </span>
                       <ExternalLink className="h-3 w-3" />
                     </a>
                   ))}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => setDetailItem(item)}
-                  className="rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700 cursor-pointer"
-                >
-                  상세 보기
-                </button>
+                <div className="flex items-center gap-1.5">
+                  {isAdmin && !isSampleMode && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setFormModalState({ open: true, item })}
+                        className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:border-indigo-300 hover:text-indigo-700 cursor-pointer"
+                        title="수정"
+                      >
+                        <Edit3 className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteClick(item.id)}
+                        className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:border-rose-300 hover:text-rose-700 cursor-pointer"
+                        title="삭제"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setDetailItem(item)}
+                    className="rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700 cursor-pointer"
+                  >
+                    상세 보기
+                  </button>
+                </div>
               </div>
             </article>
           ))}
         </div>
       )}
 
-      <ArchiveDetailModal item={detailItem} onClose={() => setDetailItem(null)} />
+      <ArchiveDetailModal
+        item={detailItem}
+        isAdmin={isAdmin}
+        isSampleMode={isSampleMode}
+        onClose={() => setDetailItem(null)}
+        onEdit={(item) => setFormModalState({ open: true, item })}
+        onDelete={handleDeleteClick}
+      />
+
+      {formModalState.open && (
+        <ArchiveFormModal
+          initialItem={formModalState.item}
+          onClose={() => setFormModalState({ open: false, item: null })}
+          onSave={onSaveArchive}
+        />
+      )}
     </section>
   );
 }
