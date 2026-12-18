@@ -1,0 +1,21 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+@layer base {
+  body {
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+      "Noto Sans KR", sans-serif;
+  }
+}
+
+/* 수식이 길어져도 카드나 화면 레이아웃이 깨지지 않도록 가로 스크롤 허용 */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.5rem 0.25rem;
+  margin: 0.75rem 0;
+}
+
+.katex {
+  font-size: 1.04em;
+}
