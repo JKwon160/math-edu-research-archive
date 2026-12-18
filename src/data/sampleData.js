@@ -1,5 +1,104 @@
 export const ARCHIVE_ITEMS = [
   {
+    id: 'arch-ca-1',
+    category: '수업 자료',
+    title: '코시-리만 방정식과 복소미분가능성의 기하적 의미',
+    authors: '복소해석학 교수학습 연구팀',
+    date: '2026-12-10',
+    summary:
+      '실변수 다변수 함수의 미분과 달리 복소수 $z = x + iy$ 의 미분 $f\'(z)$ 가 방향에 무관하게 존재하기 위한 코시-리만 방정식(Cauchy-Riemann equations)을 등각사상(conformal mapping)의 회전·확대 축소 관점에서 탐구하는 2차시 수업 자료입니다.',
+    keyFormula:
+      '$$\\frac{\\partial u}{\\partial x} = \\frac{\\partial v}{\\partial y}, \\qquad \\frac{\\partial u}{\\partial y} = -\\frac{\\partial v}{\\partial x}, \\qquad f\'(z_0) = \\lim_{\\Delta z \\to 0} \\frac{f(z_0 + \\Delta z) - f(z_0)}{\\Delta z}$$',
+    pedagogicalNote:
+      '야코비 행렬 $J_f = \\begin{pmatrix} u_x & u_y \\\\ v_x & v_y \\end{pmatrix}$ 를 회전행렬과 확대비율의 곱으로 분해해 보이면, 학생들은 복소미분이 왜 직각을 보존하는지(등각성) 직관적으로 이해하게 됩니다.',
+    tags: ['복소함수론', '수업자료', '코시리만방정식', '등각사상'],
+    links: [
+      {
+        label: 'Google Drive 수업 지도안 (PDF)',
+        url: 'https://drive.google.com/',
+        type: 'drive',
+      },
+      {
+        label: '복소평면 사상 시각화 슬라이드',
+        url: 'https://docs.google.com/',
+        type: 'pdf',
+      },
+    ],
+  },
+  {
+    id: 'arch-ca-2',
+    category: '수업 자료',
+    title: '코시의 적분정리·적분공식과 경로 독립성의 직관적 지도안',
+    authors: '복소해석학 교수학습 연구팀',
+    date: '2026-12-03',
+    summary:
+      '단순연결영역에서 정칙함수 $f(z)$ 의 닫힌 경로 적분이 $0$이 되는 코시 적분정리와, 내부 한 점 $z_0$ 의 함숫값이 경계 적분으로 결정되는 코시 적분공식의 위상적 변형(경로 수축)을 다루는 수업 모듈입니다.',
+    keyFormula:
+      '$$\\oint_C f(z)\\,dz = 0, \\qquad f(z_0) = \\frac{1}{2\\pi i}\\oint_C \\frac{f(z)}{z - z_0}\\,dz, \\qquad f^{(n)}(z_0) = \\frac{n!}{2\\pi i}\\oint_C \\frac{f(z)}{(z - z_0)^{n+1}}\\,dz$$',
+    pedagogicalNote:
+      '실수 미적분학에서는 한 번 미분 가능하다고 두 번 미분 가능하지 않지만, 복소 정칙함수는 코시 적분공식 덕분에 무한번 미분 가능(해석적)해지는 결정적 차이를 비교 발문으로 강조하세요.',
+    tags: ['복소함수론', '수업자료', '코시적분공식', '정칙함수'],
+    links: [
+      {
+        label: 'Google Drive 강의 노트 (PDF)',
+        url: 'https://drive.google.com/',
+        type: 'drive',
+      },
+      {
+        label: '경로 적분 탐구 활동지',
+        url: 'https://docs.google.com/',
+        type: 'pdf',
+      },
+    ],
+  },
+  {
+    id: 'arch-ca-3',
+    category: '수업 자료',
+    title: '로랑 급수 전개와 유수(Residue) 정리를 활용한 실수 정적분 계산',
+    authors: '복소해석·미적분 연계 연구팀',
+    date: '2026-11-25',
+    summary:
+      '특이점 주변에서 음의 거듭제곱 항을 포함하는 로랑 급수(Laurent series)의 구조와 유수 $\\operatorname{Res}(f, z_0)$ 의 의미를 이해하고, 까다로운 실수 이상적분 $\\int_{-\\infty}^{\\infty} \\frac{dx}{1+x^4}$ 등을 반원 경로로 해결하는 심화 수업 자료입니다.',
+    keyFormula:
+      '$$f(z) = \\sum_{n=-\\infty}^{\\infty} a_n (z - z_0)^n, \\qquad \\oint_C f(z)\\,dz = 2\\pi i \\sum_{k=1}^{m} \\operatorname{Res}(f, z_k)$$',
+    pedagogicalNote:
+      '제거 가능 특이점, 극점(pole), 본질적 특이점을 급수의 주부(principal part) 항 개수로 분류하게 한 뒤, 왜 $(z-z_0)^{-1}$ 계수 $a_{-1}$ 만 적분에 살아남는지 $\\oint (z-z_0)^n\\,dz$ 계산으로 직접 확인시킵니다.',
+    tags: ['복소함수론', '수업자료', '유수정리', '정적분'],
+    links: [
+      {
+        label: 'Google Drive 문제 풀이 워크시트 (PDF)',
+        url: 'https://drive.google.com/',
+        type: 'drive',
+      },
+      {
+        label: 'arXiv 유수 적분 참고 논문',
+        url: 'https://arxiv.org/abs/1407.7989',
+        type: 'arxiv',
+      },
+    ],
+  },
+  {
+    id: 'arch-ca-4',
+    category: '수업 자료',
+    title: '뫼비우스 변환(1차 분수변환)과 리만 구면 사상 탐구 활동지',
+    authors: '기하·복소해석 교육모임',
+    date: '2026-11-08',
+    summary:
+      '복소평면에 무한원점 $\\infty$ 을 추가한 확장 복소평면 $\\widehat{\\mathbb{C}} = \\mathbb{C} \\cup \\{\\infty\\}$ 에서 뫼비우스 변환 $T(z) = \\frac{az+b}{cz+d}$ 가 직선과 원을 서로 보존(원-원 성질)하는 기하적 특성을 탐구하는 워크시트입니다.',
+    keyFormula:
+      '$$T(z) = \\frac{az + b}{cz + d} \\quad (ad - bc \\neq 0), \\qquad (z, z_1; z_2, z_3) = \\frac{(z - z_2)(z_1 - z_3)}{(z - z_3)(z_1 - z_2)}$$',
+    pedagogicalNote:
+      '임의의 뫼비우스 변환을 평행이동($z+b$), 회전·확대($az$), 반전($1/z$)의 합성으로 분해해 관찰하면 대수식과 기하 변환이 하나로 연결됩니다.',
+    tags: ['복소함수론', '수업자료', '뫼비우스변환', '시각화'],
+    links: [
+      {
+        label: 'Google Drive 탐구 활동지 (PDF)',
+        url: 'https://drive.google.com/',
+        type: 'drive',
+      },
+    ],
+  },
+  {
     id: 'arch-1',
     category: '연구 노트',
     title: '르장드르·체비쇼프 특수다항식의 생성함수와 영점 분포 탐구',

@@ -511,6 +511,8 @@ export default function ArchiveView({
   items,
   isAdmin,
   isSampleMode,
+  missingSampleCount = 0,
+  totalSampleCount = items.length,
   loading,
   onSaveArchive,
   onDeleteArchive,
@@ -588,7 +590,7 @@ export default function ArchiveView({
           <div className="flex items-center gap-2">
             <Database className="h-4 w-4 shrink-0 text-[#2B4C7E]" />
             <span>
-              현재 Firestore가 비어 있어 <strong>기본 샘플 5건</strong>을 미리보기로 표시 중입니다.
+              현재 Firestore가 비어 있어 <strong>기본 샘플 {totalSampleCount}건</strong>을 미리보기로 표시 중입니다.
             </span>
           </div>
           {isAdmin && (
@@ -598,9 +600,29 @@ export default function ArchiveView({
               disabled={seeding}
               className="rounded-lg bg-[#2B4C7E] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1F3A63] disabled:opacity-50 cursor-pointer"
             >
-              {seeding ? '올리는 중...' : '샘플 5건 Firestore에 저장하기'}
+              {seeding ? '올리는 중...' : `샘플 ${totalSampleCount}건 Firestore에 저장하기`}
             </button>
           )}
+        </div>
+      )}
+
+      {/* 이미 DB가 있을 때 새로 보충된 기본 자료가 있으면 1클릭 추가 안내 */}
+      {!isSampleMode && isAdmin && missingSampleCount > 0 && !loading && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#C9E2D7] bg-[#EAF4F0] px-4 py-3 text-xs text-[#25604B]">
+          <div className="flex items-center gap-2">
+            <Database className="h-4 w-4 shrink-0 text-[#2C7259]" />
+            <span>
+              복소함수론 등 새로 보충된 기본 수업자료 <strong>{missingSampleCount}건</strong>을 Firestore에 바로 추가할 수 있습니다.
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={handleSeed}
+            disabled={seeding}
+            className="rounded-lg bg-[#25604B] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4C3B] disabled:opacity-50 cursor-pointer"
+          >
+            {seeding ? '추가 중...' : `새 자료 ${missingSampleCount}건 Firestore에 추가하기`}
+          </button>
         </div>
       )}
 
@@ -613,7 +635,7 @@ export default function ArchiveView({
               <span>수학교육 연구 자료실</span>
             </h2>
             <p className="mt-0.5 text-xs text-[#646D7E]">
-              특수다항식, 정적분 수업 자료, 제타함수 노트 및 외부 논문·PDF 링크를 탐색하세요.
+              특수다항식, 복소함수론, 정적분 수업 자료, 제타함수 노트 및 외부 논문·PDF 링크를 탐색하세요.
             </p>
           </div>
 

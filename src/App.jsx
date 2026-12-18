@@ -104,6 +104,11 @@ export default function App() {
   const displayedArchives = isArchiveSampleMode ? ARCHIVE_ITEMS : dbArchives;
   const displayedIdeas = isIdeasSampleMode ? INITIAL_IDEAS : dbIdeas;
 
+  const existingArchiveTitles = new Set(dbArchives.map((item) => item.title));
+  const missingArchiveSamples = ARCHIVE_ITEMS.filter(
+    (item) => !existingArchiveTitles.has(item.title)
+  );
+
   const handleLogin = async () => {
     setErrorBanner('');
     try {
@@ -158,7 +163,11 @@ export default function App() {
   const handleSeedArchives = async () => {
     if (!isAdmin) return;
     try {
-      for (const item of ARCHIVE_ITEMS) {
+      const existingTitles = new Set(dbArchives.map((item) => item.title));
+      const targets = ARCHIVE_ITEMS.filter(
+        (item) => !existingTitles.has(item.title)
+      );
+      for (const item of targets) {
         const { id: _unused, ...fields } = item;
         await addDoc(collection(db, 'archives'), {
           ...fields,
@@ -272,6 +281,8 @@ export default function App() {
             items={displayedArchives}
             isAdmin={isAdmin}
             isSampleMode={isArchiveSampleMode}
+            missingSampleCount={missingArchiveSamples.length}
+            totalSampleCount={ARCHIVE_ITEMS.length}
             loading={archivesLoading}
             onSaveArchive={handleSaveArchive}
             onDeleteArchive={handleDeleteArchive}
